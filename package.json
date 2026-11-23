@@ -1,0 +1,24 @@
+{
+  "name": "estudos-ia",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "App de estudos com IA: pastas, fotos, texto ou título, tópicos e tutor conversacional",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node server/index.js",
+    "build": "vite build",
+    "start": "node server/index.js --prod",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}
