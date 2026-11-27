@@ -4,9 +4,17 @@ const request = async (url, options = {}) => {
       headers: { 'Content-Type': 'application/json' },
       ...options
     })
-    return await response.json()
-  } catch {
-    return { error: 'Não consegui falar com o servidor.' }
+    const text = await response.text()
+    let data
+    try {
+      data = JSON.parse(text)
+    } catch {
+      throw new Error(`resposta inválida (${response.status})`)
+    }
+    if (!response.ok) return { error: data?.error || `erro ${response.status} no servidor` }
+    return data
+  } catch (e) {
+    return { error: `Não consegui falar com o servidor: ${e.message || e}` }
   }
 }
 

@@ -291,7 +291,13 @@ async function handleApi(req, res) {
     try {
       saveConfig()
     } catch (e) {
-      return sendJson(res, 200, { ok: false, error: e.message })
+      const onVercel = Boolean(process.env.VERCEL || process.env.VERCEL_ENV)
+      return sendJson(res, 200, {
+        ok: false,
+        error: onVercel
+          ? 'No Vercel, configure GROQ_API_KEY nas variáveis de ambiente do projeto.'
+          : e.message
+      })
     }
     return sendJson(res, 200, {
       ok: true,
@@ -471,4 +477,9 @@ async function main() {
   })
 }
 
-main()
+export async function handler(req, res) {
+  if (req.url.startsWith('/api/')) return await handleApi(req, res)
+  return serveStatic(req, res)
+}
+
+if (!process.env.VERCEL && !process.env.VERCEL_ENV) main()
