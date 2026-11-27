@@ -12,3 +12,6 @@ config.local.json
 .DS_Store
 Thumbs.db
 estudos-para-github.zip
+
+.vercel
+.env*
