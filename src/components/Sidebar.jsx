@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { PlusIcon, TrashIcon, PencilIcon, SettingsIcon, BookIcon, CheckIcon, GiftIcon } from './Icons'
 
-export default function Sidebar({ subjects, activeId, onSelect, onNew, onRename, onDelete, onSettings, onCarinhos }) {
+export default function Sidebar({ subjects, activeId, stats, onSelect, onNew, onRename, onDelete, onSettings, onCarinhos }) {
   const [creating, setCreating] = useState(false)
   const [draft, setDraft] = useState('')
   const [editingId, setEditingId] = useState(null)
@@ -31,10 +31,11 @@ export default function Sidebar({ subjects, activeId, onSelect, onNew, onRename,
       <div className="sidebar-label">MINHAS PASTAS</div>
 
       <nav className="subject-list">
-        {subjects.map(subject => (
+        {subjects.map((subject, index) => (
           <div
             key={subject.id}
             className={`subject-item ${subject.id === activeId ? 'active' : ''}`}
+            style={{ animationDelay: `${index * 50}ms` }}
             onClick={() => editingId !== subject.id && onSelect(subject.id)}
           >
             <span className="subject-dot" style={{ background: subject.color }} />
@@ -106,6 +107,16 @@ export default function Sidebar({ subjects, activeId, onSelect, onNew, onRename,
           </button>
         )}
       </nav>
+
+      <div className="sidebar-progress">
+        <div className="sidebar-progress-top">
+          <span>{stats.level.emoji} {stats.level.name}</span>
+          <small>{stats.total}{stats.nextLevel ? ` / ${stats.nextLevel.min}` : ''}</small>
+        </div>
+        <div className="sidebar-progress-bar">
+          <span style={{ width: `${Math.round(stats.levelProgress * 100)}%` }} />
+        </div>
+      </div>
 
       <div className="sidebar-footer">
         <button className="settings-link carinhos-link" onClick={onCarinhos}>

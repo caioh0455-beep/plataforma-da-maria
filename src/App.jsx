@@ -6,7 +6,7 @@ import Settings from './components/Settings'
 import Carinhos from './components/Carinhos'
 import { PlusIcon, SparklesIcon, SettingsIcon, BookIcon } from './components/Icons'
 import { loadData, saveData, uid } from './storage'
-import { loadProgress, saveProgress, rewardsFor } from './progress'
+import { loadProgress, saveProgress, markProgress, rewardsFor, progressStats } from './progress'
 import { getStatus } from './api'
 
 const COLORS = ['#D9C9F0', '#C6B0E8', '#B49BD6', '#E3D6F5', '#A98BC7', '#D2BBEA']
@@ -20,6 +20,7 @@ export default function App() {
   const [welcomeName, setWelcomeName] = useState('')
   const [progress, setProgress] = useState(loadProgress)
   const [toast, setToast] = useState(null)
+  const [newRewardId, setNewRewardId] = useState(null)
   const previousUnlocked = useRef(null)
 
   useEffect(() => saveData(data), [data])
@@ -32,7 +33,8 @@ export default function App() {
   const active = data.subjects.find(subject => subject.id === data.activeId) || null
   const studySubject = session ? data.subjects.find(subject => subject.id === session.subjectId) : null
   const studyTopic = studySubject?.topics.find(topic => topic.id === session.topicId) || null
-  const rewards = rewardsFor(data.subjects, progress.studied)
+  const stats = progressStats(data.subjects, progress)
+  const rewards = rewardsFor(data.subjects, progress)
   const unlockKey = rewards.map(reward => (reward.unlocked ? '1' : '0')).join('')
 
   useEffect(() => {
@@ -45,14 +47,18 @@ export default function App() {
     previousUnlocked.current = unlocked.map(reward => reward.id)
     if (!fresh) return
     setToast(fresh)
+    setNewRewardId(fresh.id)
     const timer = setTimeout(() => setToast(null), 6000)
     return () => clearTimeout(timer)
   }, [unlockKey])
 
   const markStudied = id => {
-    setProgress(current => current.studied.includes(id)
-      ? current
-      : { studied: [...current.studied, id] })
+    setProgress(current => markProgress(current, id))
+  }
+
+  const openCarinhos = () => {
+    setNewRewardId(null)
+    setCarinhosOpen(true)
   }
 
   const createSubject = name => {
@@ -123,7 +129,8 @@ export default function App() {
         onRename={renameSubject}
         onDelete={deleteSubject}
         onSettings={() => setSettingsOpen(true)}
-        onCarinhos={() => setCarinhosOpen(true)}
+        onCarinhos={openCarinhos}
+        stats={stats}
       />
 
       <main className="main">
@@ -176,11 +183,12 @@ export default function App() {
       )}
 
       {carinhosOpen && (
-        <Carinhos rewards={rewards} onClose={() => setCarinhosOpen(false)} />
+        <Carinhos rewards={rewards} stats={stats} newRewardId={newRewardId} onClose={() => setCarinhosOpen(false)} />
       )}
 
       {toast && (
-        <div className="reward-toast" onClick={() => { setToast(null); setCarinhosOpen(true) }}>
+        <div className="reward-toast" onClick={() => { setToast(null); openCarinhos() }}>
+          <span className="toast-confetti" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
           <span className="toast-emoji">{toast.emoji}</span>
           <div>
             <strong>{toast.title} desbloqueado</strong>

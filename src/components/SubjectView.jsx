@@ -220,7 +220,12 @@ export default function SubjectView({ subject, onAddTopics, onStudyTopic, onClea
           </div>
           <div className="topics-grid">
             {subject.topics.map((topic, index) => (
-              <button className="topic-card" key={topic.id} onClick={() => setSelectedId(topic.id)}>
+              <button
+                className="topic-card"
+                key={topic.id}
+                style={{ animationDelay: `${Math.min(index, 12) * 45}ms` }}
+                onClick={() => setSelectedId(topic.id)}
+              >
                 <span className="topic-number">{String(index + 1).padStart(2, '0')}</span>
                 <span className="topic-body">
                   <strong>{topic.title}</strong>
